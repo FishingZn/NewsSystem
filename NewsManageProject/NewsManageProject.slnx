@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="NewsManageProject.vcxproj" Id="5c8dcf2c-97ec-4344-b001-8fdab488f364" />
+</Solution>
