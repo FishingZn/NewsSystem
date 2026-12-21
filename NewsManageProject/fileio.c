@@ -19,25 +19,24 @@
 #define NEWS_DEL_FILE   "news_del.txt"
 #define COMMENT_FILE    "comment.txt"
 
-static void freeUserList(UserNode* head) {//data err时清理本次调用所有链表
-	while (head != NULL) {
-		UserNode* next = head->next;
-		free(head);
-		head = next;
-	}
-}
+int loadUsers(UserNode** head);//加载用户信息
+int saveUsers(UserNode* head);//保存用户信息
+static void freeUserList(UserNode* head);//err时清理本次调用所有链表
+static int readEscapedField(char* line, char* fields[], int expectedCount);//转义分割提取字符串
+static int writeEscapedField(FILE* fp, const char* text);//转义写入字符串
+static int parseIntField(const char* text, int min, int max, int* out);//检验并将字符串转换为整形（各种id）
 
-static int splitLine(char* line, char* fields[], int expectedCount);
-static int parseIntField(const char* text, int min, int max, int* out);
 
-//加载用户数据
+
+
+//加载用户信息
 int loadUsers(UserNode **head) { //传调用者头指针
 	*head = NULL;
 	struct UserNode* first, * tail;
 	first = NULL;
 	tail = NULL; //初始化结构体指针
 
-	FILE* fp = fopen(USER_FILE, "r");  //打开文件
+	FILE* fp = fopen(USER_FILE, "r");  //打开文件，读取模式
 
 	if (fp == NULL) { //如果指针为空，说明找不到或打开失败，返回错误      
 		if (errno == ENOENT) { //找不到文件
@@ -47,29 +46,33 @@ int loadUsers(UserNode **head) { //传调用者头指针
 		}
 	}
 
-	char line[LINE_BUF_SIZE];
-	char* fields[USER_FIELD_COUNT];//定义字段数组
+	char line[LINE_BUF_SIZE];//定义字段数组,转义缓冲区
+	char* fields[USER_FIELD_COUNT];//定义字段数组指针，储存分割后字段起始位置
 
-	while (fgets(line, sizeof(line), fp) != NULL) {//开始取值
-
+	//开始取值
+	while (fgets(line, sizeof(line), fp) != NULL) {
 		int id;                       //数据体内变量临时定义
 		char email[EMAIL_LEN];
 		char name[NAME_LEN];
 		char password[PASSWORD_LEN];
 		Role role;                
 
-		line[strcspn(line, "\r\n")] = '\0';//去掉行尾换行
+		//去掉行尾换行
+		line[strcspn(line, "\r\n")] = '\0';
 
-		if (line[0] == '\0') continue;//跳过空行
+		//跳过空行
+		if (line[0] == '\0') continue;
 
-		int result = splitLine(line, fields, USER_FIELD_COUNT);//转义分割字符串
+		//转义分割字符串
+		int result = readEscapedField(line, fields, USER_FIELD_COUNT);
 		if (result != ERR_OK) {//如果转义失败，说明数据错误，清理门户
 			fclose(fp);
 			freeUserList(first);
 			return result;
 		}
 
-		result = parseIntField(fields[0], 1 , INT_MAX, &id);//检验id
+		//检验id
+		result = parseIntField(fields[0], 1 , INT_MAX, &id);
 		if (result != ERR_OK) {
 			fclose(fp);
 			freeUserList(first);
@@ -110,6 +113,7 @@ int loadUsers(UserNode **head) { //传调用者头指针
 			return ERR_DATA;
 		}
 
+		//录入数据到链表
 		UserNode* newNode = (UserNode*)malloc(sizeof(UserNode));//分配内存
 		if (newNode == NULL) { //如果分配失败，说明内存不足
 			fclose(fp);
@@ -131,6 +135,7 @@ int loadUsers(UserNode **head) { //传调用者头指针
 			tail = newNode;
 		}
 	}
+	//结束，再次验证，返回头节点
 	if (ferror(fp)) {
 		fclose(fp);
 		freeUserList(first);
@@ -141,12 +146,76 @@ int loadUsers(UserNode **head) { //传调用者头指针
 	return ERR_OK;
 }
 
+//保存用户信息
+int saveUsers(UserNode* head) {
+	FILE* fp = fopen(USER_FILE, "w");//启动！！！写入模式
+	if (fp == NULL) {
+		return ERR_FILE;
+	}
+	UserNode* p = head;
+	while (p != NULL) {
+		if (fprintf(fp, "%d", p->id) < 0) {//写入id
+			fclose(fp);
+			return ERR_FILE;
+		}
+		if (fputc('|', fp) == EOF) {//写入分隔符
+			fclose(fp);
+			return ERR_FILE;
+		}
+		int result = writeEscapedField(fp, p->email); //写入邮箱
+		if (result != ERR_OK) {
+			fclose(fp);
+			return result;
+		}
+		if (fputc('|', fp) == EOF) {//写入分隔符
+			fclose(fp);
+			return ERR_FILE;
+		}
+		result = writeEscapedField(fp, p->password); //写入密码
+		if (result != ERR_OK) {
+			fclose(fp);
+			return result;
+		}
+		if (fputc('|', fp) == EOF) {//写入分隔符
+			fclose(fp);
+			return ERR_FILE;
+		}
+		result = writeEscapedField(fp, p->name); //写入姓名
+		if (result != ERR_OK) {
+			fclose(fp);
+			return result;
+		}
+		if (fputc('|', fp) == EOF) {//写入分隔符
+			fclose(fp);
+			return ERR_FILE;
+		}	
+		const char* roleStr = (p->role == ROLE_ADMIN) ? "管理员" : "普通用户"; //根据角色类型选择字符串
+		result = writeEscapedField(fp, roleStr); //写入角色
+		if (result != ERR_OK) {
+			fclose(fp);
+			return result;
+		}
+		if (fputc('\n', fp) == EOF) { //写入换行符
+			fclose(fp);
+			return ERR_FILE;
+		}
+	}
+	fclose(fp);
+	return ERR_OK;
+}
 
 
+//data err时清理本次调用所有链表
+static void freeUserList(UserNode* head) {
+	while (head != NULL) {
+		UserNode* next = head->next;
+		free(head);
+		head = next;
+	}
+}
 
-
-//转义分割字符串
-static int splitLine(char* line, char* fields[], int expectedCount) {  
+//转义分割读入字符串
+static int readEscapedField(char* line, char* fields[], int expectedCount) {
 	int r = 0;
 	int w = 0;
 	int fieldsCount = 1;
@@ -187,13 +256,43 @@ static int splitLine(char* line, char* fields[], int expectedCount) {
 	return ERR_OK;
 }
 
-static int parseIntField(const char* text, int min, int max, int* out) {
+//转义写入字符串
+static int writeEscapedField(FILE* fp, const char* text) {
+	const char* src = text;
+	while (*src != '\0') {
+		switch (*src) {
+		case '\\':
+			if (fputc('\\', fp) == EOF) return ERR_FILE;
+			if (fputc('\\', fp) == EOF) return ERR_FILE;
+			src++;
+			break;
+		case '|':
+			if (fputc('\\', fp) == EOF) return ERR_FILE;
+			if (fputc('|', fp) == EOF) return ERR_FILE;
+			src++;
+			break;
+		case '\n':
+			if (fputc('\\', fp) == EOF) return ERR_FILE;
+			if (fputc('n', fp) == EOF) return ERR_FILE;
+			src++;
+			break;
+		default:
+			if (fputc(*src, fp) == EOF) return ERR_FILE;
+			src++;
+		}
+	}
+	return ERR_OK;
+}
+
+//检验并将字符串转换为整形（各种id）
+static int parseIntField(const char* text, int min, int max, int* out) {  
 	char* end;
 	errno = 0;
 	long value = strtol(text, &end, 10);
 	if (text[0] == '\0' || *end != '\0' || errno == ERANGE || value < min || value > max) {
 		return ERR_DATA;
 	}
-	*out = (int)value;
+	*out = (int)value;  //返回整形
 	return ERR_OK;
 }
+
