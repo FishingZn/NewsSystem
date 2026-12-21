@@ -1,2 +1,4 @@
 1|admin@school.edu|123456|系统管理员|管理员
-2|zhangsan@school.edu|abc123|张三|普通用户
+2|zhangsan@school.edu|abc123|张三同学|普通用户
+3|lisi@school.edu|pwd789|李\|四|普通用户
+3|lisi@school.edu|pwd789|李\|四|普通用户
