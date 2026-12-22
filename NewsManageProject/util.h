@@ -1,0 +1,10 @@
+#ifndef UTIL_H
+#define UTIL_H
+
+#include "model.h"
+#include "error.h"
+
+int isValidDate(const char* text);          /* 合法返回 1，非法返回 0 */
+int isValidDateTime(const char* text);      /* 合法返回 1，非法返回 0 */
+int getCurrentTime(char* buf, int size);    /* 成功返回 ERR_OK，失败返回错误码 */
+#endif

@@ -1,158 +1,100 @@
 #define _CRT_SECURE_NO_WARNINGS
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
-#include <windows.h>
 #include "model.h"
 #include "error.h"
-#include "fileio.h"
+#include "util.h"
 
-static const char* categoryText(Category c) {
-    if (c == Category_NOTICE) return "通知";
-    if (c == Category_BULLETIN) return "公告";
-    return "简讯";
-}
+static int passCount = 0;
+static int failCount = 0;
 
-static const char* statusText(NewsStatus s) {
-    if (s == NewsStatus_UNDER_REVIEW) return "审核中";
-    if (s == NewsStatus_PASS) return "已通过";
-    return "被退回";
-}
-
-static void printDeletedNews(NewsNode* head) {
-    for (NewsNode* p = head; p != NULL; p = p->next) {
-        printf("deleted: %d | author=%d | %s | %s | %s | submit=%s | publish=%s | delete=%s | deleteBy=%d | comments=%d\n",
-            p->id, p->authorId, p->title, categoryText(p->category), statusText(p->status),
-            p->submitTime, p->publishTime, p->deleteTime, p->deleteBy, p->commentCount);
-        printf("  content=[%s]\n", p->content);
+static void check(int ok, const char* name) {
+    if (ok) {
+        passCount++;
+        printf("PASS %s\n", name);
+    } else {
+        failCount++;
+        printf("FAIL %s\n", name);
     }
 }
 
-static void freeNews(NewsNode* head) {
-    while (head != NULL) {
-        NewsNode* next = head->next;
-        free(head);
-        head = next;
+static void checkDate(const char* text, int expected, const char* name) {
+    int actual = isValidDate(text);
+    if (actual != expected) {
+        printf("  data=[%s] expected=%d actual=%d\n",
+            text ? text : "(null)", expected, actual);
     }
+    check(actual == expected, name);
 }
 
-static void printComments(CommentNode* head) {
-    for (CommentNode* p = head; p != NULL; p = p->next) {
-        printf("comment: %d | newsId=%d | userId=%d | time=%s | content=[%s]\n",
-            p->id, p->newsId, p->userId, p->time, p->content);
+static void checkDateTime(const char* text, int expected, const char* name) {
+    int actual = isValidDateTime(text);
+    if (actual != expected) {
+        printf("  data=[%s] expected=%d actual=%d\n",
+            text ? text : "(null)", expected, actual);
     }
-}
-
-static void freeComments(CommentNode* head) {
-    while (head != NULL) {
-        CommentNode* next = head->next;
-        free(head);
-        head = next;
-    }
+    check(actual == expected, name);
 }
 
 int main(void) {
-    SetConsoleOutputCP(CP_UTF8);
-    SetConsoleCP(CP_UTF8);
+    checkDate("2026-12-22", 1, "D01 normal date");
+    checkDate("2024-02-29", 1, "D02 leap year 2024-02-29");
+    checkDate("2025-02-29", 0, "D03 non-leap 2025-02-29");
+    checkDate("2000-02-29", 1, "D04 2000 divisible by 400");
+    checkDate("1900-02-29", 0, "D05 1900 divisible by 100 not 400");
+    checkDate("2026-04-31", 0, "D06 April 31 invalid");
+    checkDate("2026-04-30", 1, "D07 April 30 valid");
+    checkDate("2026-13-01", 0, "D08 month 13 invalid");
+    checkDate("2026-00-10", 0, "D09 month 00 invalid");
+    checkDate("2026-01-32", 0, "D10 day 32 invalid");
+    checkDate("2026-12-31", 1, "D11 Dec 31 valid");
+    checkDate("2026-1-01", 0, "D12 short month invalid");
+    checkDate("2026-12-2", 0, "D13 short day invalid");
+    checkDate("2026/12/22", 0, "D14 wrong separator");
+    checkDate("2026-12-22 ", 0, "D15 trailing space");
+    checkDate("", 0, "D16 empty");
+    checkDate(NULL, 0, "D17 NULL");
+    checkDate("2026-02-30", 0, "D18 Feb 30 invalid");
+    checkDate("2026-02-28", 1, "D19 Feb 28 valid");
 
-    /* ---------- 已删除新闻：读取 + 修改 + 新增 + 保存 ---------- */
-    NewsNode* delHead = NULL;
-    int result = loadDeletedNews(&delHead);
-    printf("loadDeletedNews before = %d\n", result);
-    if (result != ERR_OK) {
-        return 1;
-    }
-    printDeletedNews(delHead);
+    checkDateTime("2026-12-22 13:45:00", 1, "T01 normal datetime");
+    checkDateTime("2026-12-22 00:00:00", 1, "T02 midnight");
+    checkDateTime("2024-02-29 23:59:59", 1, "T03 leap day end of day");
+    checkDateTime("2025-02-29 12:00:00", 0, "T04 non-leap Feb 29");
+    checkDateTime("2026-12-22 24:00:00", 0, "T05 hour 24 invalid");
+    checkDateTime("2026-12-22 23:60:00", 0, "T06 minute 60 invalid");
+    checkDateTime("2026-12-22 23:59:60", 0, "T07 second 60 invalid");
+    checkDateTime("2026-12-22 13:45:0", 0, "T08 short second");
+    checkDateTime("2026-12-22", 0, "T09 date only");
+    checkDateTime("2026-12-22  13:45:00", 0, "T10 double space");
+    checkDateTime("2026-12-22 13-45-00", 0, "T11 wrong time separator");
+    checkDateTime("2026-13-01 00:00:00", 0, "T12 invalid month");
+    checkDateTime("2026-12-32 00:00:00", 0, "T13 invalid day");
+    checkDateTime("2026-12-22 09:05:07", 1, "T14 leading zero time");
+    checkDateTime("", 0, "T15 empty");
+    checkDateTime(NULL, 0, "T16 NULL");
 
-    for (NewsNode* p = delHead; p != NULL; p = p->next) {
-        if (p->id == 5) {
-            strcpy(p->title, "已删除的运动会通知（修改）");
-        }
-    }
+    char buf[20];
+    int r;
 
-    NewsNode* newDel = (NewsNode*)malloc(sizeof(NewsNode));
-    if (newDel == NULL) {
-        freeNews(delHead);
-        return 1;
-    }
-    memset(newDel, 0, sizeof(NewsNode));
-    newDel->id = 7;
-    newDel->authorId = 2;
-    strcpy(newDel->title, "新增删除新闻");
-    strcpy(newDel->content, "这是新增的删除新闻测试。");
-    newDel->category = Category_BULLETIN;
-    newDel->status = NewsStatus_PASS;
-    strcpy(newDel->submitTime, "2026-12-18 20:20:00");
-    strcpy(newDel->publishTime, "2026-12-18 21:05:00");
-    strcpy(newDel->deleteTime, "2026-12-19 11:00:00");
-    newDel->deleteBy = 1;
-    newDel->commentCount = 0;
-    newDel->next = NULL;
+    r = getCurrentTime(NULL, 20);
+    check(r == ERR_INVALID_INPUT, "G01 NULL buffer");
 
-    NewsNode* nTail = delHead;
-    while (nTail->next != NULL) {
-        nTail = nTail->next;
-    }
-    nTail->next = newDel;
+    r = getCurrentTime(buf, 19);
+    check(r == ERR_INVALID_INPUT, "G02 size 19 too small");
 
-    result = saveDeletedNews(delHead);
-    printf("saveDeletedNews = %d\n", result);
-    freeNews(delHead);
-    delHead = NULL;
+    r = getCurrentTime(buf, 20);
+    check(r == ERR_OK, "G03 size 20 returns ERR_OK");
+    check(strlen(buf) == 19, "G04 current time length 19");
+    check(isValidDateTime(buf) == 1, "G05 current time is valid datetime");
+    printf("now=[%s]\n", buf);
 
-    result = loadDeletedNews(&delHead);
-    printf("loadDeletedNews after = %d\n", result);
-    if (result == ERR_OK) {
-        printDeletedNews(delHead);
-    }
-    freeNews(delHead);
-    delHead = NULL;
+    char big[100];
+    r = getCurrentTime(big, 100);
+    check(r == ERR_OK, "G06 large buffer returns ERR_OK");
+    check(strlen(big) == 19, "G07 large buffer length 19");
+    check(isValidDateTime(big) == 1, "G08 large buffer valid datetime");
 
-    /* ---------- 评论：读取 + 修改 + 新增 + 保存 ---------- */
-    CommentNode* commentHead = NULL;
-    result = loadComments(&commentHead);
-    printf("loadComments before = %d\n", result);
-    if (result != ERR_OK) {
-        return 1;
-    }
-    printComments(commentHead);
-
-    for (CommentNode* p = commentHead; p != NULL; p = p->next) {
-        if (p->id == 1) {
-            strcpy(p->content, "修改后的评论：写得很清楚！");
-        }
-    }
-
-    CommentNode* newComment = (CommentNode*)malloc(sizeof(CommentNode));
-    if (newComment == NULL) {
-        freeComments(commentHead);
-        return 1;
-    }
-    memset(newComment, 0, sizeof(CommentNode));
-    newComment->id = 7;
-    newComment->newsId = 5;
-    newComment->userId = 2;
-    strcpy(newComment->content, "新增评论保存测试。");
-    strcpy(newComment->time, "2026-12-19 11:05:00");
-    newComment->next = NULL;
-
-    CommentNode* cTail = commentHead;
-    while (cTail->next != NULL) {
-        cTail = cTail->next;
-    }
-    cTail->next = newComment;
-
-    result = saveComments(commentHead);
-    printf("saveComments = %d\n", result);
-    freeComments(commentHead);
-    commentHead = NULL;
-
-    result = loadComments(&commentHead);
-    printf("loadComments after = %d\n", result);
-    if (result == ERR_OK) {
-        printComments(commentHead);
-    }
-    freeComments(commentHead);
-
-    return 0;
+    printf("SUMMARY pass=%d fail=%d\n", passCount, failCount);
+    return failCount == 0 ? 0 : 1;
 }

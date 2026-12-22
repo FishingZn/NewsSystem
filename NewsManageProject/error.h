@@ -10,7 +10,7 @@
 #define ERR_DUPLICATE       6   //重复
 #define ERR_FILE            7   //文件操作失败
 #define ERR_MEMORY          8   //内存分配失败
-#define ERR_DATA            9   // 数据格式错误
+#define ERR_DATA            9   //数据格式错误
 /*
 反斜杠后面跟了不是 \、 | 、n 的字符；
 行末剩下一个孤立的反斜杠；
@@ -20,5 +20,5 @@ id 解析失败；
 字符串长度超出对应数组。
 */
 #define ERR_NO_FILE         10  // 数据文件不存在
-
+#define ERR_TIME            11  // 时间获取失败
 #endif

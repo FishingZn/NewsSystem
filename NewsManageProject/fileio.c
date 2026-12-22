@@ -19,8 +19,6 @@
 #define NEWS_DEL_FILE   "news_del.txt"
 #define COMMENT_FILE    "comment.txt"
 
-int loadUsers(UserNode** head);//加载用户信息
-int saveUsers(UserNode* head);//保存用户信息
 static void freeUserList(UserNode* head);//err时清理本次调用所有链表
 static void freeNewsList(NewsNode* head);
 static void freeCommentList(CommentNode* head);
@@ -990,7 +988,7 @@ static void freeNewsList(NewsNode* head) {
 //data err时清理本次调用所有链表 评论
 static void freeCommentList(CommentNode* head) {
 	while (head != NULL) {
-		NewsNode* next = head->next;
+		CommentNode* next = head->next;
 		free(head);
 		head = next;
 	}
