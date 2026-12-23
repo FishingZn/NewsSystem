@@ -143,6 +143,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="auth.h" />
     <ClInclude Include="error.h" />
     <ClInclude Include="fileio.h" />
     <ClInclude Include="model.h" />
@@ -150,6 +151,7 @@
     <ClInclude Include="util.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="auth.c" />
     <ClCompile Include="fileio.c" />
     <ClCompile Include="main.c" />
     <ClCompile Include="ui.c" />

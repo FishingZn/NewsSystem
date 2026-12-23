@@ -14,12 +14,10 @@
 #define PASS 1
 #define FAIL 0
 
-static const int daysInMonth[13] = {          //月份表
-	0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
-};
-static int isLeap(int y) {                   //判断闰年
-	return (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0);
-}
+static const int daysInMonth[13];
+static int isLeap(int y);
+
+
 
 //2026-12-22
 int isValidDate(const char* text) {
@@ -37,15 +35,15 @@ int isValidDate(const char* text) {
 	}
 	if (count != VALID_DATE_COUNT) return FAIL;
 
-	int y = (text[0] - '0') * 1000 + (text[1] - '0') * 100 //转录
+	int year = (text[0] - '0') * 1000 + (text[1] - '0') * 100 //转录
 		+ (text[2] - '0') * 10 + (text[3] - '0');
-	int m = (text[5] - '0') * 10 + (text[6] - '0');
-	int d = (text[8] - '0') * 10 + (text[9] - '0');
+	int month = (text[5] - '0') * 10 + (text[6] - '0');
+	int day = (text[8] - '0') * 10 + (text[9] - '0');
 	  
-	if (m < 1 || m > 12) return FAIL;//判断年月日
-	int maxDay = daysInMonth[m];
-	if (m == 2 && isLeap(y)) maxDay = 29;
-	return (d >= 1 && d <= maxDay);//正确返回1，错误返回0
+	if (month < 1 || month > 12) return FAIL;//判断年月日
+	int maxDay = daysInMonth[month];
+	if (month == 2 && isLeap(year)) maxDay = 29;
+	return (day >= 1 && day <= maxDay);//正确返回1，错误返回0
 
 }
 
@@ -69,21 +67,21 @@ int isValidDateTime(const char* text) {
 	}
 	if (count != DATA_TIME_COUNT) return FAIL;
 
-	int y = (text[0] - '0') * 1000 + (text[1] - '0') * 100 //转录
+	int year = (text[0] - '0') * 1000 + (text[1] - '0') * 100 //转录
 		+ (text[2] - '0') * 10 + (text[3] - '0');
-	int m = (text[5] - '0') * 10 + (text[6] - '0');
-	int d = (text[8] - '0') * 10 + (text[9] - '0');
-	int h = (text[11] - '0') * 10 + (text[12] - '0');
+	int month = (text[5] - '0') * 10 + (text[6] - '0');
+	int day = (text[8] - '0') * 10 + (text[9] - '0');
+	int hour = (text[11] - '0') * 10 + (text[12] - '0');
 	int min = (text[14] - '0') * 10 + (text[15] - '0');
-	int s = (text[17] - '0') * 10 + (text[18] - '0');
+	int second = (text[17] - '0') * 10 + (text[18] - '0');
 
-	if (m < 1 || m > 12) return FAIL;//判断年月日
-	int maxDay = daysInMonth[m];
-	if (m == 2 && isLeap(y)) maxDay = 29;
-	if(d < 1 || d > maxDay)return FAIL;
-	if (h >= 0 && h <= 23 &&
+	if (month < 1 || month > 12) return FAIL;//判断年月日
+	int maxDay = daysInMonth[month];
+	if (month == 2 && isLeap(year)) maxDay = 29;
+	if(day < 1 || day > maxDay)return FAIL;
+	if (hour >= 0 && hour <= 23 &&
 		min >= 0 && min <= 59 &&
-		s >= 0 && s <= 59) {
+		second >= 0 && second <= 59) {
 		return PASS;
 	}
 	return FAIL;
@@ -108,7 +106,69 @@ int getCurrentTime(char* buf, int size) {
 	if (n != DATA_TIME_COUNT) {
 		return ERR_TIME;   // 失败：缓冲不够或参数错
 	}
-
 	return ERR_OK;
 
+}
+
+//检验邮箱格式
+int isValidEmail(const char* text) {
+	if (text == NULL || strlen(text) > EMAIL_LEN - 1) {
+		return ERR_INVALID_INPUT;
+	}
+
+	// 检查空格
+	for (const char* p = text; *p != '\0'; p++) {
+		if (*p == ' ' || *p == '\t') {
+			return ERR_INVALID_INPUT;
+		}
+	}
+
+	const char* at = strchr(text, '@');//找出所有该字符的位置
+	if (at == NULL || at == text || at[1] == '\0') {
+		return ERR_INVALID_INPUT;          // 没有 @、@ 在开头或结尾
+	}
+	if (strchr(at + 1, '@') != NULL) {
+		return ERR_INVALID_INPUT;          // 多个 @ 
+	}
+
+	const char* dot = strchr(at + 1, '.');
+	if (dot == NULL || dot == at + 1 || dot[1] == '\0') {
+		return ERR_INVALID_INPUT;          //域名缺少 . 或位置不对 
+	}
+	return ERR_OK;
+}
+
+//检验密码格式
+int isValidPassword(const char* text) {
+	if (text == NULL || strlen(text) > PASSWORD_LEN - 1) {
+		return ERR_INVALID_INPUT;
+	}
+	// 检查空格
+	for (const char* p = text; *p != '\0'; p++) {
+		if (*p == ' ' || *p == '\t') {
+			return ERR_INVALID_INPUT;
+		}
+	}
+	return ERR_OK;
+}
+
+//检验用户名称格式
+int isValidName(const char* text) {
+	if (text == NULL || strlen(text) > NAME_LEN - 1) {
+		return ERR_INVALID_INPUT;
+	}
+	// 检查空格
+	for (const char* p = text; *p != '\0'; p++) {
+		if (*p == ' ' || *p == '\t') {
+			return ERR_INVALID_INPUT;
+		}
+	}
+	return ERR_OK;
+}
+
+static const int daysInMonth[13] = {          //月份表
+	0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
+};
+static int isLeap(int y) {                   //判断闰年
+	return (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0);
 }

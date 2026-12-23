@@ -21,4 +21,6 @@ id 解析失败；
 */
 #define ERR_NO_FILE         10  // 数据文件不存在
 #define ERR_TIME            11  // 时间获取失败
-#endif
+#define ERR_INPUT           12  //读取用户输入失败
+#define ERR_WRONG_PASSWORD  13  //密码错误
+#endif  
