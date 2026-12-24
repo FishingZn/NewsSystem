@@ -83,22 +83,28 @@ int uiRun(UserNode** userHead,
         }
         dividing_line();
         printf("You can:\n1，输入“quit”退出系统。\n"
-            "2，输入“login”登录。\n");
+           );
         if (totalNews != 0) {
-            printf("3，输入“news_x”（阿拉伯数字）进入第x个新闻。\n"
-                "4，输入“filter”进入新闻筛选。\n"
-                "5，输入“search”进入新闻搜索。\n"
-                "6，输入“uppage/downpage”切换至新闻列表的上一页/下一页。\n");
-        }
-        printf("7，输入“mymenu”进入个人菜单。\n");
-        if (currentUser == NULL) {
-            printf("                    当前状态：未登录\n");
-        } else {
-            printf("                    当前状态：已登录\n");
+            printf("2，输入“news_x”（阿拉伯数字）进入第x个新闻。\n"
+                "3，输入“filter”进入新闻筛选。\n"
+                "4，输入“search”进入新闻搜索。\n"
+                "5，输入“uppage/downpage”切换至新闻列表的上一页/下一页。\n");
         }
         dividing_line();
-        printf(" \n提示：未登录将只能进行翻页和查看新闻操作，无法检索，搜索，进入个人页面，发表评论。\n\n"
-                "请输入：");
+        if (currentUser == NULL) {//登录状态
+            printf("                    您是：访客\n");
+            printf("输入“login”登录。\n");
+            printf(" \n提示：未登录将只能进行翻页和查看新闻操作，无法进行检索，搜索，进入个人菜单，发表评论等操作。\n");
+            dividing_line();
+            printf("\n");
+        } else {
+            printf("      当前用户：%s | 身份：%s：\n\n",currentUser->name, currentUser->role == ROLE_ADMIN ? "管理员" : "普通用户");
+            printf("输入“mymenu”进入个人菜单。\n");
+            dividing_line();
+            printf("\n");
+        }
+        
+        printf("请输入：");
 
         if (readInput(command, sizeof(command)) != ERR_OK) return ERR_INPUT;//读取用户输入出错
 
@@ -108,12 +114,18 @@ int uiRun(UserNode** userHead,
                 waitTwoSeconds();
                 running = 0;
         } else if (strcmp(command, "login") == 0) {//登录
-            //调用登录
+            if (currentUser != NULL) {
+                printf("已登录。\n");
+                waitTwoSeconds();
+            } else {
+                //调用登录
                 int result = loginMenu(userHead, &currentUser);
                 if (result != ERR_OK) {
                     printf("打开登录界面失败，错误码：%d\n", result);
                     waitTwoSeconds();
                 }
+            }
+
         } else if (strcmp(command, "filter") == 0) {//检索
             if (totalNews == 0) {
                 printf("指令无效，无新闻可检索。\n");
@@ -188,7 +200,7 @@ int uiRun(UserNode** userHead,
                     waitTwoSeconds();
                     int result = loginMenu(userHead, &currentUser);
                     if (result != ERR_OK) {
-                        printf("打开个人界面/登录失败，错误码：%d\n", result);
+                        printf("打开登录界面失败，错误码：%d\n", result);
                         waitTwoSeconds();
                     }
                 } else {
@@ -244,7 +256,9 @@ static int loginMenu(UserNode** userHead,
         clearScreen();
         printf("--------------Login Menu-------------\n\n");
         printf("#你好，会员！ 或者…………成为会员？#\n\n");
-        printf("请输入您的邮箱。\n\n（或者您想要注册？请输入“register”!）\n输入“quit”以返回主菜单\n请输入：");
+        printf("请输入您的邮箱。\n\n  （或者您想要注册？请输入“register”!）\n     输入“quit”以返回主菜单\n");
+        dividing_line();
+        printf("请输入：");
         char command[EMAIL_LEN];//用户输入的指令
         if (readInput(command, sizeof(command)) != ERR_OK) return ERR_INPUT;
         command[strcspn(command, "\r\n")] = '\0';
@@ -269,7 +283,7 @@ static int loginMenu(UserNode** userHead,
                 printf("\n输入邮件格式有误。\n");
                 pressToContinue();
             } else {
-                printf("\n请输入密码喵：");
+                printf("\n请输入密码：");
                 if (readInput(password, sizeof(password)) != ERR_OK) return ERR_INPUT;//读取用户输入出错
                 int result = isValidPassword(password);//检验密码
                 if (result != ERR_OK) {
@@ -313,7 +327,9 @@ static int registerMenu(UserNode** userHead,UserNode** currentUser) {
     char password[PASSWORD_LEN];
     char confirm[PASSWORD_LEN];
     while (runningOut) {
-        printf("欢迎注册！请依次输入您的：邮箱、用户名、密码。\n输入“quit”以退出。\n\n您的邮箱是：");
+        printf("欢迎注册！请依次输入您的：邮箱、用户名、密码。\n     输入“quit”以退出。\n\n");
+        dividing_line();
+        printf("您的邮箱是：");
         int running = 1;
         while (running) {//循环输入邮箱
             if (readInput(email, sizeof(email)) != ERR_OK) return ERR_INPUT;//读取用户输入出错
@@ -375,7 +391,7 @@ static int registerMenu(UserNode** userHead,UserNode** currentUser) {
                             waitTwoSeconds();
                             running = 0;
                         } else {
-                            printf("\n恭黑雷啊，注册成功!");
+                            printf("\n恭喜，注册成功!");
                             pressToContinue();
                             return ERR_OK;
                         }
@@ -442,11 +458,112 @@ static int mymenuMenu(UserNode** userHead,
     NewsNode** deletedHead,
     CommentNode** commentHead,
     UserNode** currentUser) {
-    printf("---------------My Menu--------------\n");
+    UserNode* user = *currentUser;
+
+    if (user == NULL) {
+        clearScreen();
+        printf("请先登录。\n");
+        pressToContinue();
+        return ERR_NOT_LOGGED_IN;
+    }
+    int running = 1;
+    while (running) {
+        clearScreen();
+        printf("---------------My Menu--------------\n\n");
+        printf("向您问好！ %s。\n\n身份：%s ", user->name, user->role == ROLE_ADMIN ? "管理员" : "普通用户");
+        dividing_line();
+        printf("1，输入“quit”返回主菜单。\n"
+            "2，输入“publish”进入新闻发布界面。\n"
+            "3，输入“manage”进入个人新闻管理界面。\n"
+            "4，输入“statistic”进入新闻统计界面。\n"
+            "5，输入“login”进入登录界面以切换账号。\n");
+        if (user->role == ROLE_ADMIN) {//管理员状态
+            printf("6，输入“adm_manage”进入管理员新闻管理界面。\n"
+                "7，输入“review”进入审核。\n"
+                "8，输入“user”进入用户管理界面。\n");
+            printf("\n");
+        }
+        dividing_line();
+        char command[EMAIL_LEN];//用户输入的指令
+        if (readInput(command, sizeof(command)) != ERR_OK) return ERR_INPUT;
+        command[strcspn(command, "\r\n")] = '\0';
+        if (strcmp(command, "quit") == 0 || strcmp(command, "q") == 0) {//用户退出指令
+            clearScreen();
+            printf("\n退出");
+            waitTwoSeconds();
+            running = 0;
+        } else if (strcmp(command, "publish") == 0) {
+            //调用新闻发布界面
+            int result = newsPublishMenu(userHead,newsHead,deletedHead,commentHead,currentUser);
+            if (result != ERR_OK) {
+                printf("\n打开新闻发布界面界面失败，错误码：%d\n", result);
+                waitTwoSeconds();
+            } else {
+                return ERR_OK;
+            }
+        } else if (strcmp(command, "manage") == 0) {
+            //调用个人新闻管理界面
+            int result = newsPublishMenu(userHead, newsHead, deletedHead, commentHead, currentUser);
+            if (result != ERR_OK) {
+                printf("\n打开新闻发布界面界面失败，错误码：%d\n", result);
+                waitTwoSeconds();
+            } else {
+                return ERR_OK;
+            }
+        } else if (strcmp(command, "statistic") == 0) {
+            //调用统计界面
+            int result = newsPublishMenu(userHead, newsHead, deletedHead, commentHead, currentUser);
+            if (result != ERR_OK) {
+                printf("\n打开新闻发布界面界面失败，错误码：%d\n", result);
+                waitTwoSeconds();
+            } else {
+                return ERR_OK;
+            }
+        } else if (strcmp(command, "login") == 0) {
+            //调用登录
+            int result = newsPublishMenu(userHead, newsHead, deletedHead, commentHead, currentUser);
+            if (result != ERR_OK) {
+                printf("\n打开新闻发布界面界面失败，错误码：%d\n", result);
+                waitTwoSeconds();
+            } else {
+                return ERR_OK;
+            }
+        } else if (strcmp(command, "adm_manage") == 0) {
+            //调用管理员新闻管理界面
+            int result = newsPublishMenu(userHead, newsHead, deletedHead, commentHead, currentUser);
+            if (result != ERR_OK) {
+                printf("\n打开新闻发布界面界面失败，错误码：%d\n", result);
+                waitTwoSeconds();
+            } else {
+                return ERR_OK;
+            }
+        } else if (strcmp(command, "review") == 0) {
+            //调用审核界面
+            int result = newsPublishMenu(userHead, newsHead, deletedHead, commentHead, currentUser);
+            if (result != ERR_OK) {
+                printf("\n打开新闻发布界面界面失败，错误码：%d\n", result);
+                waitTwoSeconds();
+            } else {
+                return ERR_OK;
+            }
+        } else if (strcmp(command, "user") == 0) {
+            //调用用户管理界面
+            int result = newsPublishMenu(userHead, newsHead, deletedHead, commentHead, currentUser);
+            if (result != ERR_OK) {
+                printf("\n打开新闻发布界面界面失败，错误码：%d\n", result);
+                waitTwoSeconds();
+            } else {
+                return ERR_OK;
+            }
+        } else {
+            printf("指令错误或无权限。\n");
+            waitTwoSeconds();
+        }
+    }
     return ERR_OK;
 }
 
-//发布入口
+//新闻发布入口
 static int newsPublishMenu(UserNode** userHead,
     NewsNode** newsHead,
     NewsNode** deletedHead,
