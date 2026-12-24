@@ -428,7 +428,7 @@ static int newsMenu(UserNode** userHead,
     printf("1，输入“quit”退出。\n2,输“”comment“发表评论。\n");
     //《=================================================调用打印评论函数
     dividing_line();
-    printf("请输入：")；
+    printf("请输入：");
     char command[EMAIL_LEN];//用户输入的指令
         if (readInput(command, sizeof(command)) != ERR_OK) return ERR_INPUT;
         command[strcspn(command, "\r\n")] = '\0';
@@ -446,7 +446,7 @@ static int newsMenu(UserNode** userHead,
             }
             
         }else{
-            printf("指令错误。\n")；
+            printf("指令错误。\n");
             waitTwoSeconds();
         }
     }
@@ -459,7 +459,7 @@ static int commentMenu(
     CommentNode** commentHead,
     UserNode** currentUser) {
         
-    char comment[COMMENRT_LEN];
+    char comment[COMMENT_LEN];
     int running = 1;
 
     while(running){
@@ -468,7 +468,7 @@ static int commentMenu(
         printf("请输入您的评论。\n输入“quit”退出。\n\n");
         dividing_line();
             dividing_line();
-        printf("请输入：")；
+            printf("请输入：");
         char command[EMAIL_LEN];//用户输入的指令
             if (readInput(command, sizeof(command)) != ERR_OK) return ERR_INPUT;
             command[strcspn(command, "\r\n")] = '\0';
@@ -499,11 +499,11 @@ static int filterMenu(UserNode** userHead,
         clearScreen();
         printf("-------------Filter Menu-------------\n\n");
         printf("1,输入“quit”退出。\n"
-                "2,输入“time”按时间排序。\n"
-                "3,输入“name”按名称排序。\n"
-                "4,输入“comment”按评论数排序。\n\n")
+            "2,输入“time”按时间排序。\n"
+            "3,输入“name”按名称排序。\n"
+            "4,输入“comment”按评论数排序。\n\n");
         dividing_line();
-        printf("请输入")；
+        printf("请输入");
         char command[EMAIL_LEN];//用户输入的指令
         if (readInput(command, sizeof(command)) != ERR_OK) return ERR_INPUT;
         command[strcspn(command, "\r\n")] = '\0';
@@ -533,7 +533,7 @@ static int searchMenu(UserNode** userHead,
     printf("-------------Search Menu------------\n");
         printf("您可以按：新闻标题关键字，作者名称，时间搜索。\n\n");
         dividing_line();
-        printf("请输入：")；
+        printf("请输入：");
         char command[EMAIL_LEN];//用户输入的指令
         if (readInput(command, sizeof(command)) != ERR_OK) return ERR_INPUT;
         command[strcspn(command, "\r\n")] = '\0';
@@ -609,7 +609,7 @@ static int mymenuMenu(UserNode** userHead,
             }
         } else if (strcmp(command, "statistic") == 0) {
             //调用统计界面
-            int result = statisticsMenu(userHead, newsHead,deletedHead,currentUser)；
+            int result = statisticsMenu(userHead, newsHead, deletedHead, currentUser);
             if (result != ERR_OK) {
                 printf("\n打开统计界面失败，错误码：%d\n", result);
                 waitTwoSeconds();
@@ -672,6 +672,7 @@ static int newsPublishMenu(UserNode** userHead,
     char title[TITLE_LEN];
     char content[CONTENT_LEN];
     Category category;
+    int running = 1;
     
     while(running){
         clearScreen();
@@ -682,8 +683,8 @@ static int newsPublishMenu(UserNode** userHead,
         while (running) {//循环输入标题
             printf("提示：当输入“\\“和“|“时，请在该字符前输入“\\”，否则将会报错。\n");
             printf("请输入标题：");
-            if (readInput( command, sizeof command)) != ERR_OK) return ERR_INPUT;//读取用户输入出错
-                if (strcmp( command, "quit") == 0 || strcmp command, "q") == 0) {//用户退出指令
+            if (readInput( command, sizeof command) != ERR_OK) return ERR_INPUT;//读取用户输入出错
+                if (strcmp( command, "quit") == 0 || strcmp (command, "q") == 0) {//用户退出指令
                     clearScreen();
                     printf("\n退出");
                     waitTwoSeconds();
@@ -696,12 +697,12 @@ static int newsPublishMenu(UserNode** userHead,
             }
         }
         running = 1;
-            while (running) {//循环输入正文
+        while (running) {//循环输入正文
             clearScreen();
             printf("提示：当输入“\\“和“|“时，请在该字符前输入“\\”，否则将会报错。\n需要换行请输入“\\n”\n");
             printf("请输入正文：");
-            if (readInput( command, sizeof command)) != ERR_OK) return ERR_INPUT;//读取用户输入出错
-                if (strcmp( command, "quit") == 0 || strcmp command, "q") == 0) {//用户退出指令
+            if (readInput( command, sizeof command) != ERR_OK) return ERR_INPUT;//读取用户输入出错
+                if (strcmp( command, "quit") == 0 || strcmp (command, "q") == 0) {//用户退出指令
                     clearScreen();
                     printf("\n退出");
                     waitTwoSeconds();
@@ -711,15 +712,14 @@ static int newsPublishMenu(UserNode** userHead,
                     //strcpy(content , command);
                     running = 0;
                 }
-            }
         }
         running = 1;
         while (running) {//循环输入类型
         clearScreen();
         printf("提示：当输入“\\“和“|“时，请在该字符前输入“\\”，否则将会报错。\n需要换行请输入“\\n”\n");
         printf("请输入类型：");
-        if (readInput( command, sizeof command)) != ERR_OK) return ERR_INPUT;//读取用户输入出错
-            if (strcmp( command, "quit") == 0 || strcmp command, "q") == 0) {//用户退出指令
+        if (readInput( command, sizeof command) != ERR_OK) return ERR_INPUT;//读取用户输入出错
+            if (strcmp( command, "quit") == 0 || strcmp (command, "q") == 0) {//用户退出指令
                 clearScreen();
                 printf("\n退出");
                 waitTwoSeconds();
@@ -731,10 +731,10 @@ static int newsPublishMenu(UserNode** userHead,
             }
         }
         //<-----------------------调用新闻录入程序返回值if,else
-        printf("已提交审核！")；
-        waitTwoSeconds():
+        printf("已提交审核！");
+        waitTwoSeconds();
         return ERR_OK;
-    }
+    
     return ERR_OK;
 }
 
@@ -752,7 +752,7 @@ static int newsManagementMenu(UserNode** userHead,
     printf("--------News Management Menu--------\n");
     printf("未设计界面\n\n");
         dividing_line();
-        printf("请输入：")；
+        printf("请输入：");
         char command[EMAIL_LEN];//用户输入的指令
         if (readInput(command, sizeof(command)) != ERR_OK) return ERR_INPUT;
         command[strcspn(command, "\r\n")] = '\0';
@@ -779,7 +779,7 @@ static int statisticsMenu(UserNode** userHead,
     printf("-----------Statistics Menu----------\n");
     printf("您可以按：新闻标题关键字，作者名称，时间搜索。\n\n");
         dividing_line();
-        printf("请输入：")；
+        printf("请输入：");
         char command[EMAIL_LEN];//用户输入的指令
         if (readInput(command, sizeof(command)) != ERR_OK) return ERR_INPUT;
         command[strcspn(command, "\r\n")] = '\0';
@@ -807,7 +807,7 @@ static int administratorNewsManagementMenu(UserNode** userHead,
     printf("------ADM News Management Menu------\n");
     printf("未设计界面。\n\n");
         dividing_line();
-        printf("请输入：")；
+        printf("请输入：");
         char command[EMAIL_LEN];//用户输入的指令
         if (readInput(command, sizeof(command)) != ERR_OK) return ERR_INPUT;
         command[strcspn(command, "\r\n")] = '\0';
@@ -835,7 +835,7 @@ static int reviewMenu(UserNode** userHead,
     printf("------------Review Menu-------------\n");
     printf("未设计界面\n\n");
         dividing_line();
-        printf("请输入：")；
+        printf("请输入：");
         char command[EMAIL_LEN];//用户输入的指令
         if (readInput(command, sizeof(command)) != ERR_OK) return ERR_INPUT;
         command[strcspn(command, "\r\n")] = '\0';
@@ -860,7 +860,7 @@ static int userManagementMenu(UserNode** userHead,
     printf("--------User Management Menu--------\n");
     printf("未设计界面\n\n");
         dividing_line();
-        printf("请输入：")；
+        printf("请输入：");
         char command[EMAIL_LEN];//用户输入的指令
         if (readInput(command, sizeof(command)) != ERR_OK) return ERR_INPUT;
         command[strcspn(command, "\r\n")] = '\0';
