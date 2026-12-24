@@ -33,6 +33,9 @@
     <ClInclude Include="auth.h">
       <Filter>头文件</Filter>
     </ClInclude>
+    <ClInclude Include="news.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.c">
@@ -48,6 +51,9 @@
       <Filter>源文件</Filter>
     </ClCompile>
     <ClCompile Include="auth.c">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="news.c">
       <Filter>源文件</Filter>
     </ClCompile>
   </ItemGroup>

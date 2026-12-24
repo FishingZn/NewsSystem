@@ -112,7 +112,7 @@ int getCurrentTime(char* buf, int size) {
 
 //检验邮箱格式
 int isValidEmail(const char* text) {
-	if (text == NULL || strlen(text) > EMAIL_LEN - 1) {
+	if (text == NULL || strlen(text) > EMAIL_LEN - 1 || text[0] == '\0') {
 		return ERR_INVALID_INPUT;
 	}
 
@@ -140,7 +140,7 @@ int isValidEmail(const char* text) {
 
 //检验密码格式
 int isValidPassword(const char* text) {
-	if (text == NULL || strlen(text) > PASSWORD_LEN - 1) {
+	if (text == NULL || strlen(text) > PASSWORD_LEN - 1 || text[0] == '\0') {
 		return ERR_INVALID_INPUT;
 	}
 	// 检查空格
@@ -154,7 +154,7 @@ int isValidPassword(const char* text) {
 
 //检验用户名称格式
 int isValidName(const char* text) {
-	if (text == NULL || strlen(text) > NAME_LEN - 1) {
+	if (text == NULL || strlen(text) > NAME_LEN - 1 || text[0] == '\0') {
 		return ERR_INVALID_INPUT;
 	}
 	// 检查空格
@@ -171,4 +171,35 @@ static const int daysInMonth[13] = {          //月份表
 };
 static int isLeap(int y) {                   //判断闰年
 	return (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0);
+}
+
+//检验标题
+int isValidTitle(const char* text) {
+	if (text == NULL || strlen(text) >= TITLE_LEN || text[0] == '\0') return ERR_INVALID_INPUT;
+	return ERR_OK;
+}
+
+//检验正文
+int isValidContent(const char* text) {
+	if (text == NULL || strlen(text) >= CONTENT_LEN || text[0] == '\0') return ERR_INVALID_INPUT;
+	return ERR_OK;
+}
+
+//检验类型
+int isValidCategory(const char* text, Category* back) {
+	if (text == NULL || back == NULL) {
+		return ERR_INVALID_INPUT;
+	}
+
+	if (strcmp(text, "0") == 0) {
+		*back = Category_NOTICE;
+	} else if (strcmp(text, "1") == 0) {
+		*back = Category_BULLETIN;
+	} else if (strcmp(text, "2") == 0) {
+		*back = Category_NEWSLETTER;
+	} else {
+		return ERR_INVALID_INPUT;
+	}
+
+	return ERR_OK;
 }

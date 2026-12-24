@@ -2,7 +2,6 @@
 #include "fileio.h"
 #include "model.h"
 #include "error.h"
-#include "ui.h"
 #include "util.h"
 #include "auth.h"
 #include <stdio.h>

@@ -10,5 +10,8 @@ int getCurrentTime(char* buf, int size);    //成功返回 ERR_OK，失败返回
 int isValidEmail(const char* text);               
 int isValidPassword(const char* text);
 int isValidName(const char* text);
+int isValidTitle(const char* text);
+int isValidContent(const char* text);
+int isValidCategory(const char* text, Category *back);
 
 #endif

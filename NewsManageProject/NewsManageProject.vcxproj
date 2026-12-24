@@ -147,6 +147,7 @@
     <ClInclude Include="error.h" />
     <ClInclude Include="fileio.h" />
     <ClInclude Include="model.h" />
+    <ClInclude Include="news.h" />
     <ClInclude Include="ui.h" />
     <ClInclude Include="util.h" />
   </ItemGroup>
@@ -154,6 +155,7 @@
     <ClCompile Include="auth.c" />
     <ClCompile Include="fileio.c" />
     <ClCompile Include="main.c" />
+    <ClCompile Include="news.c" />
     <ClCompile Include="ui.c" />
     <ClCompile Include="util.c" />
   </ItemGroup>
