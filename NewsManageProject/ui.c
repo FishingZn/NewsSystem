@@ -39,16 +39,15 @@ static int administratorNewsManagementMenu(UserNode** userHead,NewsNode** newsHe
 static int reviewMenu(UserNode** userHead,NewsNode** newsHead,NewsNode** deletedHead,CommentNode** commentHead,UserNode** currentUser);
 static int userManagementMenu(UserNode** userHead,UserNode** currentUser);
 static int settingMenu(UserNode** userHead);
+static void showStartupScreen(void);
+static void showExitScreen(void);
 
 //启动ui程序，进入主界面
 int uiRun(UserNode** userHead,
     NewsNode** newsHead,
     NewsNode** deletedHead,
     CommentNode** commentHead) {
-    clearScreen();//欢迎界面
-    printf("Welcome to Zn's news!");
-    waitTwoSeconds();
-    clearScreen();
+    showStartupScreen();//启动画面
     int running = 1;//循环开关
     char command[32];//用户输入的指令
     int mainPage = 1;//页数从0开始
@@ -110,9 +109,8 @@ int uiRun(UserNode** userHead,
         if (readInput(command, sizeof(command)) != ERR_OK) return ERR_INPUT;//读取用户输入出错
 
         if (strcmp(command, "quit") == 0 || strcmp(command, "q") == 0) {//用户退出指令
-                clearScreen();
-                printf("退出");
-                waitTwoSeconds();
+            showExitScreen();//退出画面
+            running = 0;
                 running = 0;
         } else if (strcmp(command, "login") == 0) {//登录
             if (currentUser != NULL) {
@@ -908,24 +906,6 @@ static int settingMenu(UserNode** userHead) {
 }
 
 
-//清理屏幕
-static void clearScreen(void) {
-    system("cls");
-}
-
-//按键以继续
-static void pressToContinue(void) {
-    printf("按任意键继续...\n");
-    _getch();
-}
-
-//等待2秒
-static void waitTwoSeconds(void) {
-    Sleep(1000);   /* 等待 2 秒，单位是毫秒 */
-}
-static void dividing_line(void) {
-    printf("------------------------------------\n");
-}
 
 //统计新闻数量
 static int countNews(NewsNode* newshead) {
@@ -965,5 +945,123 @@ static int readInput(char* buf, int size) {
 
     buf[strcspn(buf, "\r\n")] = '\0';
     return ERR_OK;
+}
+
+//清理屏幕
+static void clearScreen(void) {
+    system("cls");
+}
+
+//按键以继续
+static void pressToContinue(void) {
+    printf("按任意键继续...\n");
+    _getch();
+}
+
+//等待2秒
+static void waitTwoSeconds(void) {
+    Sleep(1000);   /* 等待 2 秒，单位是毫秒 */
+}
+static void dividing_line(void) {
+    printf("------------------------------------\n");
+}
+
+
+//启动和结束画面
+#define UI_COLOR_DEFAULT 7
+#define UI_COLOR_GRAY    8
+#define UI_COLOR_GREEN   10
+#define UI_COLOR_CYAN    11
+#define UI_COLOR_YELLOW  14
+#define UI_COLOR_WHITE   15
+
+//设置颜色
+static void setUiColor(int color) {
+    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), color);
+}
+
+//画进度条
+static void drawProgressBar(int percent) {
+    int filled = percent / 5;
+
+    printf("\r        [");
+    for (int i = 0; i < 20; i++) {
+        putchar(i < filled ? '#' : '.');
+    }
+    printf("] %3d%%", percent);
+    fflush(stdout);
+}
+
+// 启动画面
+static void showStartupScreen(void) {
+    clearScreen();
+
+    setUiColor(UI_COLOR_CYAN);
+    printf("\n\n");
+    printf("        #####  #   #  #   #  #####  #   #  #####\n");
+    printf("           #   ##  #  ##  #  #      #   #  #\n");
+    printf("          #    # # #  # # #  ####   # # #  #####\n");
+    printf("         #     #  ##  #  ##  #      ## ##      #\n");
+    printf("        #####  #   #  #   #  #####  #   #  #####\n");
+
+    setUiColor(UI_COLOR_YELLOW);
+    printf("\n        <> C A M P U S   N E W S   S Y S T E M <>\n");
+
+    setUiColor(UI_COLOR_GRAY);
+    printf("        +----------------------------------------------+\n");
+    setUiColor(UI_COLOR_WHITE);
+    printf("        |    ZN NEWS  |  Version 1.0  |  UTF-8       |\n");
+    setUiColor(UI_COLOR_GRAY);
+    printf("        +----------------------------------------------+\n\n");
+
+    setUiColor(UI_COLOR_GREEN);
+    printf("        [BOOT] Connecting to the news core ...\n");
+    for (int p = 0; p <= 100; p += 5) {
+        drawProgressBar(p);
+        Sleep(40);
+    }
+    printf("\n");
+
+    setUiColor(UI_COLOR_YELLOW);
+    printf("        [ OK ] SYSTEM READY!\n\n");
+
+    setUiColor(UI_COLOR_WHITE);
+    printf("        Press any key to enter ZN NEWS ... ");
+    _getch();
+
+    setUiColor(UI_COLOR_DEFAULT);
+    clearScreen();
+}
+
+// 退出画面 
+static void showExitScreen(void) {
+    clearScreen();
+
+    setUiColor(UI_COLOR_YELLOW);
+    printf("\n\n");
+    printf("        +----------------------------------------------------------+\n");
+    printf("        |                                                          |\n");
+    printf("        |         T H A N K   Y O U   F O R   U S I N G            |\n");
+    printf("        |                                                          |\n");
+    printf("        |             Z N   N E W S   S Y S T E M                  |\n");
+    printf("        |                                                          |\n");
+    printf("        +----------------------------------------------------------+\n");
+
+    setUiColor(UI_COLOR_CYAN);
+    printf("\n                  Every day has a story. Keep reading.\n");
+
+    setUiColor(UI_COLOR_GREEN);
+    printf("\n        [SHUTDOWN] Saving the last page ...\n");
+    for (int p = 0; p <= 100; p += 5) {
+        drawProgressBar(p);
+        Sleep(30);
+    }
+    printf("\n");
+
+    setUiColor(UI_COLOR_YELLOW);
+    printf("        [ DONE ] Goodbye! See you next time.\n\n");
+
+    setUiColor(UI_COLOR_DEFAULT);
+    Sleep(1200);
 }
 
