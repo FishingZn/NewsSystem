@@ -203,3 +203,24 @@ int isValidCategory(const char* text, Category* back) {
 
 	return ERR_OK;
 }
+
+//10行新闻页面检验指令“news_x”
+int parseIndex(const char* command, int* index) {
+	char* end;
+	long value;
+
+	if (strncmp(command, "news_", 5) != 0) {
+		return ERR_INVALID_INPUT;
+	}
+	if (command[5] == '\0') {
+		return ERR_INVALID_INPUT;
+	}
+
+	value = strtol(command + 5, &end, 10);
+	if (*end != '\0' || value < 1 || value > 10) {
+		return ERR_INVALID_INPUT;
+	}
+
+	*index = (int)value;
+	return ERR_OK;
+}

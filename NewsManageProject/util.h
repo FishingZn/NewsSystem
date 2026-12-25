@@ -13,5 +13,6 @@ int isValidName(const char* text);
 int isValidTitle(const char* text);
 int isValidContent(const char* text);
 int isValidCategory(const char* text, Category *back);
+int parseIndex(const char* command, int* index);
 
 #endif

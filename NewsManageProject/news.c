@@ -102,7 +102,7 @@ int publishNews(UserNode* currentUser,
 //审核
 int reviewNews(NewsNode* newsHead,
     UserNode* currentUser,
-    int newsId,
+    int newsId,//操作新闻id
     int decision,
     Category finalCategory) {
 
@@ -115,6 +115,7 @@ int reviewNews(NewsNode* newsHead,
         finalCategory != Category_NEWSLETTER) {//检查类型
         return ERR_INVALID_INPUT;
     }
+    if (decision != 0 && decision != 1) return ERR_INVALID_INPUT;
 
     NewsNode* p = newsHead;//查找新闻
     while (p != NULL) {
@@ -124,9 +125,14 @@ int reviewNews(NewsNode* newsHead,
             }
             break; 
         }
-        p++;
+        p = p->next;
     }
     if (p == NULL)return ERR_NOT_FOUND;
+
+    Category saveCategory = p->category;
+    NewsStatus saveStatus = p->status;
+    char savePublishTime[TIME_LEN];
+    strcpy(savePublishTime, p->publishTime);//保存以备回滚
 
     if (decision == 1) {
         if (finalCategory != Category_NOTICE &&
@@ -134,6 +140,7 @@ int reviewNews(NewsNode* newsHead,
             finalCategory != Category_NEWSLETTER) {
             return ERR_INVALID_INPUT;
         }
+
 
         //调用获取时间
         int result = getCurrentTime(time, TIME_LEN);
@@ -149,6 +156,9 @@ int reviewNews(NewsNode* newsHead,
     }
     int result = saveNews(newsHead);
     if (result != ERR_OK) {
+        p->category = saveCategory;
+        p->status = saveStatus;
+        strcpy(p->publishTime, savePublishTime);
         return result;
     }
     return ERR_OK;
