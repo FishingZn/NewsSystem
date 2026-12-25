@@ -9,4 +9,10 @@ int publishNews(UserNode* currentUser,NewsNode** newsHead,NewsNode* deletedHead,
     const char* content,
     Category category);
 
+int reviewNews(NewsNode* newsHead,
+    UserNode* currentUser,
+    int newsId,
+    int decision,
+    Category finalCategory);
+
 #endif

@@ -659,7 +659,7 @@ static int mymenuMenu(UserNode** userHead,
     return ERR_OK;
 }
 
-//新闻发布入口//《=========================================动工
+//新闻发布入口
 static int newsPublishMenu(UserNode** userHead,
     NewsNode** newsHead,
     NewsNode** deletedHead,

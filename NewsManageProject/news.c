@@ -42,8 +42,9 @@ int publishNews(UserNode* currentUser,
         h = h->next;
     }
 
+    //调用获取时间
     int newId = maxId + 1;
-    result = getCurrentTime(time, TIME_LEN);//获取时间
+    result = getCurrentTime(time, TIME_LEN);
     if (result != ERR_OK) {
         return ERR_TIME;
     }
@@ -93,5 +94,62 @@ int publishNews(UserNode* currentUser,
         return result;
     }
 
+    return ERR_OK;
+}
+
+
+//decision 1 pass, 0 back
+//审核
+int reviewNews(NewsNode* newsHead,
+    UserNode* currentUser,
+    int newsId,
+    int decision,
+    Category finalCategory) {
+
+    char time[TIME_LEN];
+
+    if (currentUser == NULL) return ERR_NOT_LOGGED_IN;
+    if (currentUser->role != ROLE_ADMIN)return ERR_NO_PERMISSION;//检查权限
+    if (finalCategory != Category_NOTICE &&
+        finalCategory != Category_BULLETIN &&
+        finalCategory != Category_NEWSLETTER) {//检查类型
+        return ERR_INVALID_INPUT;
+    }
+
+    NewsNode* p = newsHead;//查找新闻
+    while (p != NULL) {
+        if (p->id == newsId) { 
+            if (p->status != NewsStatus_UNDER_REVIEW) {
+                return ERR_INVALID_STATE;
+            }
+            break; 
+        }
+        p++;
+    }
+    if (p == NULL)return ERR_NOT_FOUND;
+
+    if (decision == 1) {
+        if (finalCategory != Category_NOTICE &&
+            finalCategory != Category_BULLETIN &&
+            finalCategory != Category_NEWSLETTER) {
+            return ERR_INVALID_INPUT;
+        }
+
+        //调用获取时间
+        int result = getCurrentTime(time, TIME_LEN);
+        if (result != ERR_OK) {
+            return ERR_TIME;
+        }
+        p->category = finalCategory;//审核通过写入
+        p->status = NewsStatus_PASS;
+        strcpy(p->publishTime, time);
+    } else {
+        p->status = NewsStatus_RETURN;//打回写入
+        p->publishTime[0] = '\0';
+    }
+    int result = saveNews(newsHead);
+    if (result != ERR_OK) {
+        return result;
+    }
     return ERR_OK;
 }
