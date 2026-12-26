@@ -8,6 +8,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+static NewsNode* findNewsById(NewsNode* head, int id);
+
 //发布新闻
 int publishNews(UserNode* currentUser,
     NewsNode** newsHead,
@@ -162,4 +164,120 @@ int reviewNews(NewsNode* newsHead,
         return result;
     }
     return ERR_OK;
+}
+
+
+//修改新闻
+int modifyNews(NewsNode* newsHead,
+    UserNode* currentUser,
+    int newsId,
+    const char* newTitle,
+    const char* newContent,
+    Category newCategory) {
+
+    if (currentUser == NULL)return ERR_NOT_LOGGED_IN;
+    if (currentUser->role != ROLE_ADMIN)return ERR_NO_PERMISSION;
+    int result = isValidTitle(newTitle);//检验标题，正文，类型
+    if (result != ERR_OK)return ERR_INVALID_INPUT;
+    result = isValidContent(newContent);
+    if (result != ERR_OK)return ERR_INVALID_INPUT;
+    if (newCategory != Category_NOTICE &&
+        newCategory != Category_BULLETIN &&
+        newCategory != Category_NEWSLETTER) {
+        return ERR_INVALID_INPUT;
+    }
+
+    NewsNode* p = findNewsById(newsHead, newsId);//调用查找新闻
+    if (p == NULL)return ERR_NOT_FOUND;
+
+    Category saveCategory = p->category;
+    char saveTitle[TITLE_LEN];
+    strcpy(saveTitle, p->title);
+    char saveContent[CONTENT_LEN];
+    strcpy(saveContent, p->content);//保存以备回滚
+
+    strcpy(p->title, newTitle);//写入
+    strcpy(p->content, newContent);
+    p->category = newCategory;
+
+    result = saveNews(newsHead);
+    if (result != ERR_OK) {
+        p->category = saveCategory;
+        strcpy(p->title, saveTitle);
+        strcpy( p->content,saveContent);
+        return result;
+    }
+    return ERR_OK;
+}
+
+//删除新闻
+int deleteNews(NewsNode** newsHead,
+    NewsNode** deletedHead,
+    UserNode* currentUser,
+    int newsId) {
+
+    if (currentUser == NULL) return ERR_NOT_LOGGED_IN;
+    if (currentUser->role != ROLE_ADMIN) return ERR_NO_PERMISSION;
+
+    NewsNode** pp = newsHead;//上一个节点
+    while (*pp != NULL && (*pp)->id != newsId) {
+        pp = &(*pp)->next;
+    }
+
+    NewsNode* p = *pp;
+    if (p == NULL) return ERR_NOT_FOUND;
+
+    NewsNode* oldNext = p->next;//保存删除前
+    NewsNode* oldDeletedHead = *deletedHead;
+    char oldDeleteTime[TIME_LEN];
+    strcpy(oldDeleteTime, p->deleteTime);
+    int oldDeleteBy = p->deleteBy;
+
+    int result = getCurrentTime(p->deleteTime, TIME_LEN);//修改删除时间、删除者 
+    if (result != ERR_OK) return result;
+    p->deleteBy = currentUser->id;
+ 
+    *pp = p->next;
+    //头插到 deletedHead 
+    p->next = *deletedHead;
+    *deletedHead = p;
+
+    //调用保存文件
+    result = saveNews(*newsHead);
+    if (result != ERR_OK) { 
+        *deletedHead = oldDeletedHead;//回滚
+        p->next = oldNext;
+        *pp = p;
+        strcpy(p->deleteTime, oldDeleteTime);
+        p->deleteBy = oldDeleteBy;
+        saveNews(*newsHead);
+        return result; 
+    }
+    result = saveDeletedNews(*deletedHead);
+    if (result != ERR_OK) { //回滚
+        *deletedHead = oldDeletedHead;
+        p->next = oldNext;
+        *pp = p;
+        strcpy(p->deleteTime, oldDeleteTime);
+        p->deleteBy = oldDeleteBy;
+        saveNews(*newsHead);
+        saveDeletedNews(*deletedHead);
+        return result; 
+    }
+
+    return ERR_OK;
+}
+
+
+
+//按id找新闻
+static NewsNode* findNewsById(NewsNode* head, int id) {
+    NewsNode* p = head;//查找新闻
+    while (p != NULL) {
+        if (p->id == id) {
+            return p;
+        }
+        p = p->next;
+    }
+    return NULL;
 }
