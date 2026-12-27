@@ -8,8 +8,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-static NewsNode* findNewsById(NewsNode* head, int id);
-
 //发布新闻
 int publishNews(UserNode* currentUser,
     NewsNode** newsHead,
@@ -38,7 +36,7 @@ int publishNews(UserNode* currentUser,
         p = p->next;
     }
 
-    NewsNode* h = deletedHead;
+    NewsNode* h = deletedHead;//找最大id
     while (h != NULL) {
         if (h->id > maxId) maxId = h->id;
         h = h->next;
@@ -156,7 +154,7 @@ int reviewNews(NewsNode* newsHead,
         p->status = NewsStatus_RETURN;//打回写入
         p->publishTime[0] = '\0';
     }
-    int result = saveNews(newsHead);
+    int result = saveNews(newsHead);//保存文件
     if (result != ERR_OK) {
         p->category = saveCategory;
         p->status = saveStatus;
@@ -165,6 +163,7 @@ int reviewNews(NewsNode* newsHead,
     }
     return ERR_OK;
 }
+
 
 
 //修改新闻
@@ -200,7 +199,7 @@ int modifyNews(NewsNode* newsHead,
     strcpy(p->content, newContent);
     p->category = newCategory;
 
-    result = saveNews(newsHead);
+    result = saveNews(newsHead);//保存文件
     if (result != ERR_OK) {
         p->category = saveCategory;
         strcpy(p->title, saveTitle);
@@ -209,6 +208,8 @@ int modifyNews(NewsNode* newsHead,
     }
     return ERR_OK;
 }
+
+
 
 //删除新闻
 int deleteNews(NewsNode** newsHead,
@@ -219,12 +220,12 @@ int deleteNews(NewsNode** newsHead,
     if (currentUser == NULL) return ERR_NOT_LOGGED_IN;
     if (currentUser->role != ROLE_ADMIN) return ERR_NO_PERMISSION;
 
-    NewsNode** pp = newsHead;//上一个节点
+    NewsNode** pp = newsHead;//找上一个节点的next
     while (*pp != NULL && (*pp)->id != newsId) {
-        pp = &(*pp)->next;
+        pp = &((*pp)->next);
     }
 
-    NewsNode* p = *pp;
+    NewsNode* p = *pp;//解地址，获取目标地址
     if (p == NULL) return ERR_NOT_FOUND;
 
     NewsNode* oldNext = p->next;//保存删除前
@@ -270,14 +271,105 @@ int deleteNews(NewsNode** newsHead,
 
 
 
+//修改评论数量
+int newsChangeCommentCount(NewsNode* newsHead, int newsId, int delta) {
+    NewsNode* p = findNewsById(newsHead, newsId);
+    if (p == NULL) {
+        return ERR_NOT_FOUND;
+    }
+    if (p->commentCount + delta < 0) {
+        return ERR_INVALID_STATE;
+    }
+
+    int oldCount = p->commentCount;//记录
+    p->commentCount += delta;//修改
+
+    int result = saveNews(newsHead);
+    if (result != ERR_OK) {
+        p->commentCount = oldCount;   //保存失败回滚
+        return result;
+    }
+    return ERR_OK;
+}
+
 //按id找新闻
-static NewsNode* findNewsById(NewsNode* head, int id) {
+NewsNode* findNewsById(NewsNode* head, int id) {
     NewsNode* p = head;//查找新闻
     while (p != NULL) {
         if (p->id == id) {
             return p;
         }
         p = p->next;
+    }
+    return NULL;
+}
+
+//统计通过新闻数量
+int countNews(NewsNode* newshead) {
+    int count = 0;
+    NewsNode* p = newshead;
+    while (p != NULL) {
+        if (p->status == NewsStatus_PASS)count++;
+        p = p->next;
+    }
+    return count;
+}
+
+//统计待审核新闻数量
+int countReviewNews(NewsNode* newshead) {
+    int count = 0;
+    NewsNode* p = newshead;
+    while (p != NULL) {
+        if (p->status == NewsStatus_UNDER_REVIEW)count++;
+        p = p->next;
+    }
+    return count;
+}
+
+//跳过没通过的新闻
+NewsNode* nextPassedNews(NewsNode* p) {
+    while (p != NULL && p->status != NewsStatus_PASS) {
+        p = p->next;
+    }
+    return p;
+}
+
+//跳过不是未审核的新闻
+NewsNode* nextReviewNews(NewsNode* p) {
+    while (p != NULL && p->status != NewsStatus_UNDER_REVIEW) {
+        p = p->next;
+    }
+    return p;
+}
+
+//寻找目标被审核新闻
+NewsNode* findReviewNewsByIndex(NewsNode* head, int targetIndex) {
+    int count = 0;
+
+    for (NewsNode* p = head; p != NULL; p = p->next) {
+        if (p->status != NewsStatus_UNDER_REVIEW) {
+            continue;
+        }
+        count++;
+        if (count == targetIndex) {
+            return p;
+        }
+    }
+    return NULL;
+}
+
+//寻找目标已通过新闻
+NewsNode* findPassNewsByIndex(NewsNode* head, int targetIndex) {
+    int count = 0;
+
+    for (NewsNode* p = head; p != NULL; p = p->next) {
+        if (p->status != NewsStatus_PASS) {
+            continue;
+        }
+        count++;
+        if (count == targetIndex) {
+            return p;
+        }
     }
     return NULL;
 }

@@ -185,7 +185,13 @@ int isValidContent(const char* text) {
 	return ERR_OK;
 }
 
-//检验类型
+//检验评论
+int isValidComment(const char* text) {
+	if (text == NULL || strlen(text) >= COMMENT_LEN || text[0] == '\0') return ERR_INVALID_INPUT;
+	return ERR_OK;
+}
+
+//检验新闻类型
 int isValidCategory(const char* text, Category* back) {
 	if (text == NULL || back == NULL) {
 		return ERR_INVALID_INPUT;
@@ -223,4 +229,17 @@ int parseIndex(const char* command, int* index) {
 
 	*index = (int)value;
 	return ERR_OK;
+}
+
+//转译类型为字符串
+const char* categoryText(Category c) {
+	if (c == Category_NOTICE) {
+		return "通知";
+	} else if (c == Category_BULLETIN) {
+		return "公告";
+	} else if (c == Category_NEWSLETTER) {
+		return "简讯";
+	} else {
+		return"未知";
+	}
 }

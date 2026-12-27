@@ -36,6 +36,9 @@
     <ClInclude Include="model.h">
       <Filter>头文件</Filter>
     </ClInclude>
+    <ClInclude Include="comment.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.c">
@@ -54,6 +57,9 @@
       <Filter>源文件</Filter>
     </ClCompile>
     <ClCompile Include="news.c">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="comment.c">
       <Filter>源文件</Filter>
     </ClCompile>
   </ItemGroup>

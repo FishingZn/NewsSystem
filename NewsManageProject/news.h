@@ -26,4 +26,16 @@ int deleteNews(NewsNode** newsHead,
     UserNode* currentUser,
     int newsId);
 
+int newsChangeCommentCount(NewsNode* newsHead, 
+    int newsId,
+    int delta);
+
+countNews(NewsNode* newshead);
+countReviewNews(NewsNode* newshead);
+NewsNode* findNewsById(NewsNode* head, int id);
+NewsNode* nextPassedNews(NewsNode* p);
+NewsNode* findReviewNewsByIndex(NewsNode* head, int targetIndex);
+NewsNode* findPassNewsByIndex(NewsNode* head, int targetIndex);
+NewsNode* nextReviewNews(NewsNode* p);
+
 #endif

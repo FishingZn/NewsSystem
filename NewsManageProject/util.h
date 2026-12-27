@@ -14,5 +14,7 @@ int isValidTitle(const char* text);
 int isValidContent(const char* text);
 int isValidCategory(const char* text, Category *back);
 int parseIndex(const char* command, int* index);
+const char* categoryText(Category c);
+int isValidComment(const char* text);
 
 #endif
