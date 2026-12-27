@@ -113,6 +113,8 @@ int uiRun(UserNode** userHead,
 
         if (readInput(command, sizeof(command)) != ERR_OK) return ERR_INPUT;//读取用户输入出错
         if (strcmp(command, "quit") == 0 || strcmp(command, "q") == 0) {//用户退出指令
+            printf("\n退出");
+            waitTwoSeconds();
             showExitScreen();//退出画面
             running = 0;
 
@@ -454,7 +456,7 @@ static int newsMenu(UserNode** userHead,
             printf("\n退出");
             waitTwoSeconds();
         return ERR_OK;
-        }else if(strcmp(command, "comment" && currentUser != NULL) == 0){
+        }else if(strcmp(command, "comment" ) == 0 && *currentUser != NULL){
             int result =  commentMenu(newsHead, commentHead,currentUser,p->id);//调用评论界面
             if (result != ERR_OK) {
                 printf("打开发布评论界面失败，错误码：%d\n", result);
@@ -474,11 +476,11 @@ static int showComment(UserNode* userHead,
     int newsId) {
 
     CommentNode* p = commentHead;
-    UserNode* g = userHead;
     int number = 1;
-    int statue = 0;
     while (p != NULL) {
         if (p->newsId == newsId) {
+            UserNode* g = userHead;
+            int statue = 0;
             while (g != NULL) {
                 if (p->userId == g->id) {
                     statue++;
