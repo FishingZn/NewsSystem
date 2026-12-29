@@ -304,66 +304,33 @@ NewsNode* findNewsById(NewsNode* head, int id) {
     return NULL;
 }
 
-//统计通过新闻数量
-int countNews(NewsNode* newshead) {
+//统计新闻数量
+int countNewsByStatus(NewsNode* head, NewsStatus status){
     int count = 0;
-    NewsNode* p = newshead;
+    NewsNode* p = head;
     while (p != NULL) {
-        if (p->status == NewsStatus_PASS)count++;
+        if (p->status == status)count++;
         p = p->next;
     }
     return count;
 }
 
-//统计待审核新闻数量
-int countReviewNews(NewsNode* newshead) {
-    int count = 0;
-    NewsNode* p = newshead;
-    while (p != NULL) {
-        if (p->status == NewsStatus_UNDER_REVIEW)count++;
-        p = p->next;
-    }
-    return count;
-}
-
-//跳过没通过的新闻
-NewsNode* nextPassedNews(NewsNode* p) {
-    while (p != NULL && p->status != NewsStatus_PASS) {
+//跳过新闻
+NewsNode* nextNewsByStatus(NewsNode* p, NewsStatus status){
+    while (p != NULL && p->status != status) {
         p = p->next;
     }
     return p;
 }
 
-//跳过不是未审核的新闻
-NewsNode* nextReviewNews(NewsNode* p) {
-    while (p != NULL && p->status != NewsStatus_UNDER_REVIEW) {
-        p = p->next;
-    }
-    return p;
-}
-
-//寻找目标被审核新闻
-NewsNode* findReviewNewsByIndex(NewsNode* head, int targetIndex) {
+//寻找目标新闻
+NewsNode* findNewsByStatusAndIndex(NewsNode* head,
+    NewsStatus status,
+    int targetIndex){
     int count = 0;
 
     for (NewsNode* p = head; p != NULL; p = p->next) {
-        if (p->status != NewsStatus_UNDER_REVIEW) {
-            continue;
-        }
-        count++;
-        if (count == targetIndex) {
-            return p;
-        }
-    }
-    return NULL;
-}
-
-//寻找目标已通过新闻
-NewsNode* findPassNewsByIndex(NewsNode* head, int targetIndex) {
-    int count = 0;
-
-    for (NewsNode* p = head; p != NULL; p = p->next) {
-        if (p->status != NewsStatus_PASS) {
+        if (p->status != status) {
             continue;
         }
         count++;

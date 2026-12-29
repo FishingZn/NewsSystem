@@ -197,11 +197,11 @@ int isValidCategory(const char* text, Category* back) {
 		return ERR_INVALID_INPUT;
 	}
 
-	if (strcmp(text, "0") == 0) {
+	if (strcmp(text, "1") == 0) {
 		*back = Category_NOTICE;
-	} else if (strcmp(text, "1") == 0) {
-		*back = Category_BULLETIN;
 	} else if (strcmp(text, "2") == 0) {
+		*back = Category_BULLETIN;
+	} else if (strcmp(text, "3") == 0) {
 		*back = Category_NEWSLETTER;
 	} else {
 		return ERR_INVALID_INPUT;

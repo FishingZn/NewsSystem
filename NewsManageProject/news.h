@@ -30,12 +30,10 @@ int newsChangeCommentCount(NewsNode* newsHead,
     int newsId,
     int delta);
 
-countNews(NewsNode* newshead);
-countReviewNews(NewsNode* newshead);
+int countNewsByStatus(NewsNode* head, NewsStatus status);
 NewsNode* findNewsById(NewsNode* head, int id);
-NewsNode* nextPassedNews(NewsNode* p);
-NewsNode* findReviewNewsByIndex(NewsNode* head, int targetIndex);
-NewsNode* findPassNewsByIndex(NewsNode* head, int targetIndex);
-NewsNode* nextReviewNews(NewsNode* p);
+NewsNode* nextNewsByStatus(NewsNode* p, NewsStatus status);
+NewsNode* findNewsByStatusAndIndex(NewsNode* head,NewsStatus status,int targetIndex);
+
 
 #endif

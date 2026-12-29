@@ -26,7 +26,8 @@ typedef enum {
 typedef enum {
 	Category_NOTICE = 0,      //通知
 	Category_BULLETIN = 1,    //公告
-	Category_NEWSLETTER = 2   //简讯
+	Category_NEWSLETTER = 2,  //简讯
+	Category_NONE = 3         //无
 }Category;
 
 //用户链表
@@ -64,5 +65,10 @@ typedef struct CommentNode {
 	char time[TIME_LEN];         //评论时间
 	struct CommentNode* next;    //下一个评论
 }CommentNode;
+
+typedef struct {
+	int page;
+	int pageSize;
+} PageState;
 
 #endif

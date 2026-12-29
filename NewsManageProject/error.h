@@ -23,4 +23,5 @@ id 解析失败；
 #define ERR_TIME            11  // 时间获取失败
 #define ERR_INPUT           12  //读取用户输入失败
 #define ERR_WRONG_PASSWORD  13  //密码错误
+#define ERR_OK_QUIT         14  //成功并退出
 #endif  
