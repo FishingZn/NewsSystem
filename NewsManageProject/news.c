@@ -152,7 +152,7 @@ int reviewNews(NewsNode* newsHead,
         strcpy(p->publishTime, time);
     } else {
         p->status = NewsStatus_RETURN;//打回写入
-        p->publishTime[0] = '\0';
+        strcpy(p->publishTime, "");
     }
     int result = saveNews(newsHead);//保存文件
     if (result != ERR_OK) {
@@ -292,7 +292,7 @@ int newsChangeCommentCount(NewsNode* newsHead, int newsId, int delta) {
     return ERR_OK;
 }
 
-//按id找新闻
+//按id找新闻,总id
 NewsNode* findNewsById(NewsNode* head, int id) {
     NewsNode* p = head;//查找新闻
     while (p != NULL) {
@@ -304,17 +304,6 @@ NewsNode* findNewsById(NewsNode* head, int id) {
     return NULL;
 }
 
-//统计新闻数量
-int countNewsByStatus(NewsNode* head, NewsStatus status){
-    int count = 0;
-    NewsNode* p = head;
-    while (p != NULL) {
-        if (p->status == status)count++;
-        p = p->next;
-    }
-    return count;
-}
-
 //跳过新闻
 NewsNode* nextNewsByStatus(NewsNode* p, NewsStatus status){
     while (p != NULL && p->status != status) {
@@ -323,20 +312,24 @@ NewsNode* nextNewsByStatus(NewsNode* p, NewsStatus status){
     return p;
 }
 
-//寻找目标新闻
-NewsNode* findNewsByStatusAndIndex(NewsNode* head,
-    NewsStatus status,
-    int targetIndex){
-    int count = 0;
+//寻找目标新闻,所有
+NewsNode* findAllNewsById(NewsNode* head,
+    NewsNode* deletHead,
+    int id) {
 
-    for (NewsNode* p = head; p != NULL; p = p->next) {
-        if (p->status != status) {
-            continue;
-        }
-        count++;
-        if (count == targetIndex) {
+    NewsNode* p = head;//查找新闻
+    while (p != NULL) {
+        if (p->id == id) {
             return p;
         }
+        p = p->next;
+    }
+    p = deletHead;
+    while (p != NULL) {
+        if (p->id == id) {
+            return p;
+        }
+        p = p->next;
     }
     return NULL;
-}
+    }

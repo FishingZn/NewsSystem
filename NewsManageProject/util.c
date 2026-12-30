@@ -43,7 +43,7 @@ int isValidDate(const char* text) {
 	if (month < 1 || month > 12) return FAIL;//判断年月日
 	int maxDay = daysInMonth[month];
 	if (month == 2 && isLeap(year)) maxDay = 29;
-	return (day >= 1 && day <= maxDay);//正确返回1，错误返回0
+	return  !(day >= 1 && day <= maxDay);//正确返回0，错误返回1
 
 }
 
@@ -82,9 +82,9 @@ int isValidDateTime(const char* text) {
 	if (hour >= 0 && hour <= 23 &&
 		min >= 0 && min <= 59 &&
 		second >= 0 && second <= 59) {
-		return PASS;
+		return ERR_OK;
 	}
-	return FAIL;
+	return ERR_INPUT;
 }
 
 //转义年月日并加上当前时间
@@ -232,13 +232,25 @@ int parseIndex(const char* command, int* index) {
 }
 
 //转译类型为字符串
-const char* categoryText(Category c) {
+char* categoryText(Category c) {
 	if (c == Category_NOTICE) {
 		return "通知";
 	} else if (c == Category_BULLETIN) {
 		return "公告";
 	} else if (c == Category_NEWSLETTER) {
 		return "简讯";
+	} else {
+		return"未知";
+	}
+}
+
+char* statusText(NewsStatus c) {
+	if (c == NewsStatus_UNDER_REVIEW) {
+		return "审核中";
+	} else if (c == NewsStatus_PASS) {
+		return "已通过";
+	} else if (c == NewsStatus_RETURN) {
+		return "被退回";
 	} else {
 		return"未知";
 	}

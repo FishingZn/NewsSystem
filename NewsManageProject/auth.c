@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+//d=登录
 int authLogin(UserNode* userHead,
     UserNode** currentUser,
     const char* email,
@@ -36,6 +37,7 @@ int authLogin(UserNode* userHead,
     return ERR_NOT_FOUND;
 }
 
+//注册
 int authRegister(UserNode** userHead,
     UserNode** currentUser,
     const char* email,
